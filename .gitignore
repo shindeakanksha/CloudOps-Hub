@@ -1,0 +1,44 @@
+# ---------- Python / Django ----------
+__pycache__/
+*.py[cod]
+*.sqlite3
+venv/
+.venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+staticfiles/
+media/
+
+# ---------- Node / React ----------
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+
+# ---------- Environment files and secrets ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- Terraform (used in a later phase) ----------
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# ---------- Editor and operating system ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---------- Logs ----------
+*.log
+logs/
