@@ -39,6 +39,11 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "corsheaders",
+    # Local apps
+    "core",
+    "users",
+    "projects",
+    "tasks",
 ]
 
 MIDDLEWARE = [
