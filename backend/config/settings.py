@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "users",
     "projects",
     "tasks",
+    "analytics",
 ]
 
 MIDDLEWARE = [
