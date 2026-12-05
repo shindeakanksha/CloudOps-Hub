@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import useAuth from '../hooks/useAuth'
 
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  // The page the user wanted before being sent to login (or the dashboard).
+  const from = location.state?.from?.pathname || '/'
+
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -16,7 +20,7 @@ export default function Login() {
     setIsSubmitting(true)
     try {
       await login(username, password)
-      navigate('/')
+      navigate(from, { replace: true })
     } catch (err) {
       if (err.response?.status === 401) {
         setError('Wrong username or password.')
