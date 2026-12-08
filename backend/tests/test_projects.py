@@ -77,3 +77,14 @@ def test_projects_require_login(api_client):
     response = api_client.get(PROJECTS_URL)
 
     assert response.status_code == 401
+
+
+@pytest.mark.django_db
+def test_project_response_lists_owner_id_and_member_details(
+    client_for, project, manager, member
+):
+    response = client_for(manager).get(f"{PROJECTS_URL}{project.id}/")
+
+    data = response.json()
+    assert data["owner_id"] == manager.id
+    assert data["member_details"] == [{"id": member.id, "username": member.username}]
