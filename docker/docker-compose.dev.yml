@@ -1,0 +1,22 @@
+name: cloudops
+
+services:
+  db:
+    image: postgres:16
+    container_name: cloudops-db
+    environment:
+      POSTGRES_DB: cloudops
+      POSTGRES_USER: cloudops
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in docker/.env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - cloudops_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudops -d cloudops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  cloudops_pgdata:
