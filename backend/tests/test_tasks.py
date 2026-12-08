@@ -96,3 +96,25 @@ def test_tasks_can_be_filtered_by_status(client_for, project, task, manager):
     assert response.status_code == 200
     assert response.json()["count"] == 1
     assert response.json()["results"][0]["title"] == "Finished task"
+
+
+@pytest.mark.django_db
+def test_task_response_includes_project_and_assignee_names(
+    client_for, task, manager, member
+):
+    response = client_for(manager).get(f"{TASKS_URL}{task.id}/")
+
+    data = response.json()
+    assert data["project_name"] == "Website Redesign"
+    assert data["assignee_name"] == member.username
+
+
+@pytest.mark.django_db
+def test_unassigned_task_has_no_assignee_name(client_for, project, manager):
+    unassigned = Task.objects.create(
+        title="Unassigned task", project=project, created_by=manager
+    )
+
+    response = client_for(manager).get(f"{TASKS_URL}{unassigned.id}/")
+
+    assert response.json()["assignee_name"] is None

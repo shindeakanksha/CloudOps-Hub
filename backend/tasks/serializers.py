@@ -8,6 +8,8 @@ from .models import Task
 
 class TaskSerializer(serializers.ModelSerializer):
     created_by = serializers.ReadOnlyField(source="created_by.username")
+    project_name = serializers.ReadOnlyField(source="project.name")
+    assignee_name = serializers.SerializerMethodField()
     assignee = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         required=False,
@@ -21,7 +23,9 @@ class TaskSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "project",
+            "project_name",
             "assignee",
+            "assignee_name",
             "created_by",
             "priority",
             "status",
@@ -30,6 +34,9 @@ class TaskSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
+
+    def get_assignee_name(self, obj):
+        return obj.assignee.username if obj.assignee else None
 
     def validate(self, attrs):
         user = self.context["request"].user
