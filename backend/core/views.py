@@ -12,10 +12,18 @@ from rest_framework.response import Response
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
+def live(request):
+    """Liveness: the process is running. It never touches the database."""
+    return Response({"status": "alive"}, status=status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def health_check(request):
     """
-    Public endpoint used to check that the API and the database are working.
-    Later, Docker, the CI/CD pipeline and monitoring will call this URL.
+    Readiness: the API and the database both work.
+    Docker, the CI/CD pipeline and monitoring will call this URL.
     """
     try:
         with connection.cursor() as cursor:

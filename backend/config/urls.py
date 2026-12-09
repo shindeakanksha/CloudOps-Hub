@@ -8,4 +8,6 @@ urlpatterns = [
     path("api/", include("projects.urls")),
     path("api/", include("tasks.urls")),
     path("api/", include("analytics.urls")),
+    # Prometheus metrics at /metrics
+    path("", include("django_prometheus.urls")),
 ]
