@@ -1,0 +1,15 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+db.sqlite3
+.pytest_cache/
+tests/
+pytest.ini
+requirements-dev.txt
+staticfiles/
+.vscode/
+Dockerfile
+.dockerignore
