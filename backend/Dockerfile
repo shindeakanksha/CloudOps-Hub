@@ -22,6 +22,12 @@ RUN useradd --system --uid 10001 --no-create-home app
 
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
+
+# The running app does not need pip. Removing it deletes pip's bundled libraries
+# (and their vulnerabilities) and means nobody can install packages in the container.
+RUN /opt/venv/bin/python -m pip uninstall -y pip \
+    && /usr/local/bin/python -m pip uninstall -y pip setuptools wheel
+
 COPY --chown=app:app . .
 
 # Folder for collected static files (shared with Nginx through a volume).
