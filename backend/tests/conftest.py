@@ -77,3 +77,8 @@ def task(project, manager, member):
         created_by=manager,
         priority=Task.Priority.HIGH,
     )
+
+@pytest.fixture(autouse=True)
+def fast_password_hashing(settings):
+    """Tests only: use a fast password hasher. Production keeps the secure default."""
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

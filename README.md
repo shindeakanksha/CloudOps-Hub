@@ -1,5 +1,7 @@
 # CloudOps Hub
 
+![CI](https://github.com/shindeakanksha/CloudOps-Hub/actions/workflows/ci.yml/badge.svg)
+
 A full-stack project management application built together with a complete
 DevOps lifecycle: CI/CD, Docker, AWS, Terraform, monitoring and security.
 
@@ -18,8 +20,7 @@ DevOps lifecycle: CI/CD, Docker, AWS, Terraform, monitoring and security.
 
 ## Project Status
 
-Phase 0: Project setup (in progress)
-
+Application complete. Docker done. CI/CD, AWS, Terraform, monitoring and security in progress.
 ## Author
 
 Akanksha Shinde
