@@ -24,6 +24,9 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=app:app . .
 
+# Folder for collected static files (shared with Nginx through a volume).
+RUN mkdir -p /app/staticfiles && chown app:app /app/staticfiles
+
 USER app
 EXPOSE 8000
 
