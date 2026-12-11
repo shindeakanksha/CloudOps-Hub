@@ -18,6 +18,11 @@ RUN npm run build
 # ---------- Stage 2: serve the files with Nginx (non-root) ----------
 FROM nginxinc/nginx-unprivileged:stable-alpine
 
+# Install the latest Alpine security patches. The base image can lag behind.
+USER root
+RUN apk upgrade --no-cache
+USER nginx
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
