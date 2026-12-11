@@ -1,0 +1,23 @@
+# Accepted risk, reviewed 2026-12-11.
+# nginx 1.30.7 is not in the base image yet. Remove this file when it is.
+# The frontend nginx only serves static files over plain HTTP on port 8080,
+# behind the edge Nginx. It does not use mail proxy, HTTP/3, HTTP/2, TLS or a resolver.
+vulnerabilities:
+  - id: CVE-2026-113425
+    statement: Mail proxy module is not used.
+    expired_at: 2027-01-11
+  - id: CVE-2026-121810
+    statement: HTTP/3 is not enabled.
+    expired_at: 2027-01-11
+  - id: CVE-2026-123007
+    statement: HTTP/2 is not enabled.
+    expired_at: 2027-01-11
+  - id: CVE-2026-123633
+    statement: HTTP/2 is not enabled.
+    expired_at: 2027-01-11
+  - id: CVE-2026-118899
+    statement: TLS is terminated outside this container.
+    expired_at: 2027-01-11
+  - id: CVE-2026-123634
+    statement: No resolver is configured.
+    expired_at: 2027-01-11
