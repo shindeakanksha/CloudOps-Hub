@@ -20,6 +20,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Run as a normal user, not root.
 RUN useradd --system --uid 10001 --no-create-home app
 
+# Install the latest Debian security patches. The base image can lag behind.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 
