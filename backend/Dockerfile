@@ -20,8 +20,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Run as a normal user, not root.
 RUN useradd --system --uid 10001 --no-create-home app
 
+# Install the latest Debian security patches. The base image can lag behind.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
+
+# The running app does not need pip. Removing it deletes pip's bundled libraries
+# (and their vulnerabilities) and means nobody can install packages in the container.
+RUN /opt/venv/bin/python -m pip uninstall -y pip \
+    && /usr/local/bin/python -m pip uninstall -y pip setuptools wheel
+
 COPY --chown=app:app . .
 
 # Folder for collected static files (shared with Nginx through a volume).
