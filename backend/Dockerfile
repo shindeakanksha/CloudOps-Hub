@@ -1,5 +1,5 @@
 # ---------- Stage 1: build the Python packages ----------
-FROM python:3.13-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /build
 RUN python -m venv /opt/venv
@@ -11,7 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 
 # ---------- Stage 2: the final, small image ----------
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
