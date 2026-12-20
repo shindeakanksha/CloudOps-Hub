@@ -12,3 +12,13 @@ output "security_group_id" {
   description = "ID of the web security group"
   value       = aws_security_group.web.id
 }
+
+output "instance_id" {
+  description = "ID of the EC2 server"
+  value       = aws_instance.server.id
+}
+
+output "instance_public_ip" {
+  description = "Public IP of the EC2 server (changes when the server is stopped and started)"
+  value       = aws_instance.server.public_ip
+}
