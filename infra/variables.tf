@@ -20,3 +20,13 @@ variable "public_subnet_cidr" {
   type        = string
   default     = "10.1.1.0/24"
 }
+
+variable "my_ip_cidr" {
+  description = "Your public IP in CIDR form. Only this IP can use SSH. Example: 203.0.113.5/32"
+  type        = string
+
+  validation {
+    condition     = can(cidrhost(var.my_ip_cidr, 0)) && endswith(var.my_ip_cidr, "/32")
+    error_message = "Use a single IP in CIDR form, like 203.0.113.5/32."
+  }
+}
