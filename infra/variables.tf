@@ -30,3 +30,21 @@ variable "my_ip_cidr" {
     error_message = "Use a single IP in CIDR form, like 203.0.113.5/32."
   }
 }
+
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "key_name" {
+  description = "Name of an existing EC2 key pair, used for SSH"
+  type        = string
+  default     = "cloudops-key"
+}
+
+variable "root_volume_size" {
+  description = "Size of the root disk in GiB"
+  type        = number
+  default     = 20
+}
