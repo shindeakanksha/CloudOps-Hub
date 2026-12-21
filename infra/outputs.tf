@@ -27,3 +27,8 @@ output "ecr_repository_urls" {
   description = "URLs of the ECR repositories"
   value       = { for name, repo in aws_ecr_repository.app : name => repo.repository_url }
 }
+
+output "github_actions_role_arn" {
+  description = "IAM role that GitHub Actions assumes through OIDC"
+  value       = aws_iam_role.github_actions.arn
+}

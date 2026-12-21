@@ -48,3 +48,9 @@ variable "root_volume_size" {
   type        = number
   default     = 20
 }
+
+variable "github_repo" {
+  description = "GitHub repository allowed to deploy, as owner/name"
+  type        = string
+  default     = "shindeakanksha/CloudOps-Hub"
+}
