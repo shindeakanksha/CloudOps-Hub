@@ -22,3 +22,8 @@ output "instance_public_ip" {
   description = "Public IP of the EC2 server (changes when the server is stopped and started)"
   value       = aws_instance.server.public_ip
 }
+
+output "ecr_repository_urls" {
+  description = "URLs of the ECR repositories"
+  value       = { for name, repo in aws_ecr_repository.app : name => repo.repository_url }
+}
