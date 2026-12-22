@@ -42,3 +42,15 @@ jobs:
           tags: ${{ steps.ecr.outputs.registry }}/cloudops-hub/${{ matrix.service }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  deploy:
+    name: Deploy
+    needs: publish
+    # Only develop deploys to the server. main only publishes images for now.
+    if: github.ref == 'refs/heads/develop'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: ${{ github.sha }}
+    permissions:
+      contents: read
+      id-token: write
