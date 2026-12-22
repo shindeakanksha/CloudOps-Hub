@@ -1,0 +1,20 @@
+# Production override: run the images that CI pushed to ECR instead of building.
+# Use it together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build
+#
+# Required variables (the deploy sets them, they are not secrets):
+#   ECR_REGISTRY  e.g. 203565787075.dkr.ecr.ap-south-1.amazonaws.com
+#   IMAGE_TAG     the Git commit ID of the images to run
+
+services:
+  migrate:
+    image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/cloudops-hub/backend:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: always
+
+  backend:
+    image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/cloudops-hub/backend:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: always
+
+  frontend:
+    image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/cloudops-hub/frontend:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: always
