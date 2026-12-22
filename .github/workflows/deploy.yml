@@ -1,0 +1,93 @@
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Image tag (Git commit ID) to deploy"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag (full Git commit ID). Use an older one to roll back."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to server
+    runs-on: ubuntu-latest
+    # Only one deploy at a time. A running deploy is never cancelled.
+    concurrency:
+      group: deploy-server
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check the tag format
+        run: |
+          if [[ ! "$TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "The tag must be a full 40-character Git commit ID."
+            exit 1
+          fi
+
+      - name: Log in to AWS (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Find the server
+        id: server
+        run: |
+          id=$(aws ec2 describe-instances \
+            --filters "Name=tag:Name,Values=cloudops-tf-server" "Name=instance-state-name,Values=running" \
+            --query "Reservations[0].Instances[0].InstanceId" --output text)
+          if [ -z "$id" ] || [ "$id" = "None" ]; then
+            echo "No running server found."
+            exit 1
+          fi
+          echo "Server: $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy through SSM
+        env:
+          INSTANCE_ID: ${{ steps.server.outputs.id }}
+        run: |
+          cmd="sudo -u ubuntu -H bash -c 'cd /opt/cloudops-hub && git fetch --quiet origin && git checkout --quiet --force ${TAG} && bash scripts/deploy.sh ${TAG}'"
+          params=$(jq -nc --arg c "$cmd" '{commands: [$c]}')
+
+          command_id=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Deploy ${TAG}" \
+            --timeout-seconds 900 \
+            --parameters "$params" \
+            --query "Command.CommandId" --output text)
+          echo "Command: $command_id"
+
+          # Wait for the result (up to 10 minutes).
+          status="Pending"
+          for i in $(seq 1 120); do
+            status=$(aws ssm get-command-invocation --command-id "$command_id" \
+              --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || echo "Pending")
+            case "$status" in Success|Failed|Cancelled|TimedOut) break ;; esac
+            sleep 5
+          done
+
+          echo "----- server output -----"
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query StandardOutputContent --output text
+          echo "----- server errors (docker progress is shown here too) -----"
+          aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" \
+            --query StandardErrorContent --output text
+          echo "Final status: $status"
+
+          [ "$status" = "Success" ]
