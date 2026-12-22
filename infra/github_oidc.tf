@@ -67,3 +67,44 @@ resource "aws_iam_role_policy" "github_ecr_push" {
   role   = aws_iam_role.github_actions.id
   policy = data.aws_iam_policy_document.ecr_push.json
 }
+
+data "aws_caller_identity" "current" {}
+
+# What the role may do to deploy: send a shell command to our tagged server and read the result.
+data "aws_iam_policy_document" "deploy" {
+  statement {
+    sid       = "FindServer"
+    actions   = ["ec2:DescribeInstances"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "RunCommandOnTaggedServers"
+    actions   = ["ssm:SendCommand"]
+    resources = ["arn:aws:ec2:${var.aws_region}:${data.aws_caller_identity.current.account_id}:instance/*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "ssm:resourceTag/Project"
+      values   = ["cloudops-hub"]
+    }
+  }
+
+  statement {
+    sid       = "UseShellCommandDocument"
+    actions   = ["ssm:SendCommand"]
+    resources = ["arn:aws:ssm:${var.aws_region}::document/AWS-RunShellScript"]
+  }
+
+  statement {
+    sid       = "ReadCommandResult"
+    actions   = ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "github_deploy" {
+  name   = "deploy-via-ssm"
+  role   = aws_iam_role.github_actions.id
+  policy = data.aws_iam_policy_document.deploy.json
+}
