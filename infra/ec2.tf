@@ -7,6 +7,7 @@ resource "aws_instance" "server" {
   ami                    = data.aws_ssm_parameter.ubuntu_2404.value
   instance_type          = var.instance_type
   key_name               = var.key_name
+  iam_instance_profile   = aws_iam_instance_profile.server.name
   subnet_id              = aws_subnet.public_a.id
   vpc_security_group_ids = [aws_security_group.web.id]
 
