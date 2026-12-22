@@ -14,7 +14,6 @@ services:
   backend:
     image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/cloudops-hub/backend:${IMAGE_TAG:?IMAGE_TAG is required}
     pull_policy: always
-    command: ["sh", "-c", "echo 'TEST: backend broken on purpose'; exit 1"]
 
   frontend:
     image: ${ECR_REGISTRY:?ECR_REGISTRY is required}/cloudops-hub/frontend:${IMAGE_TAG:?IMAGE_TAG is required}
