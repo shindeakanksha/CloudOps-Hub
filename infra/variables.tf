@@ -49,8 +49,8 @@ variable "root_volume_size" {
   default     = 20
 }
 
-variable "github_repo" {
-  description = "GitHub repository allowed to deploy, as owner/name"
+variable "github_repo_subject" {
+  description = "GitHub repository as it appears in the OIDC identity: owner@ownerID/repo@repoID"
   type        = string
-  default     = "shindeakanksha/CloudOps-Hub"
+  default     = "shindeakanksha@130740213/CloudOps-Hub@1479214300"
 }

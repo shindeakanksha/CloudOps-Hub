@@ -28,7 +28,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = [for b in local.github_branches : "repo:${var.github_repo}:ref:refs/heads/${b}"]
+      values   = [for b in local.github_branches : "repo:${var.github_repo_subject}:ref:refs/heads/${b}"]
     }
   }
 }
