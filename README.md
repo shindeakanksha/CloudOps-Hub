@@ -26,6 +26,7 @@ A full-stack project management app, built to practise a complete DevOps lifecyc
 | CI | GitHub Actions: Ruff, pytest, build checks |
 | Security | Trivy, Bandit, pip-audit, npm audit, Dependabot |
 | Cloud | AWS (VPC, EC2, security groups) |
+| Infrastructure | Terraform, AWS (EC2, VPC, ECR, S3, IAM, SSM) |
 
 ## Architecture
 
@@ -83,15 +84,47 @@ nginx/      Edge Nginx reverse proxy config
 docker/     Docker Compose stack and .env.example
 docs/       Requirements and images
 .github/    CI and security workflows, Dependabot
+infra/      Terraform code for the AWS infrastructure
+scripts/    Deploy script (health check and rollback)
 ```
+## Infrastructure and deployment
+
+The AWS infrastructure is written as code with **Terraform** (`infra/`) and the app is deployed automatically by **GitHub Actions**. There are no long-lived AWS keys anywhere: GitHub signs in with OIDC, and the server uses an IAM role.
+
+```mermaid
+flowchart LR
+    Dev[Developer] -->|Pull Request| CI[CI and security checks]
+    CI -->|merge to develop| Pub[Publish images]
+    Pub -->|tag = commit ID| ECR[(Amazon ECR)]
+    Pub --> Dep[Deploy job]
+    Dep -->|SSM command| EC2[EC2 server]
+    ECR -->|pull image| EC2
+    EC2 --> HC{Healthy?}
+    HC -->|yes| Live[Live]
+    HC -->|no| RB[Automatic rollback]
+```
+
+**What Terraform manages:** VPC, public subnet, internet gateway and route table, security group, EC2 server (encrypted disk, IMDSv2), ECR repositories (immutable tags, scan on push, lifecycle policy), IAM roles, the GitHub OIDC provider, and remote state in a private, versioned, encrypted S3 bucket with locking. A Terraform check (`fmt` and `validate`) runs in CI.
+
+**How a deploy works**
+
+1. A pull request passes CI and security scans, then is merged into `develop`.
+2. GitHub Actions builds the backend and frontend images and pushes them to ECR, tagged with the Git commit ID.
+3. The deploy job sends a command to the server through AWS Systems Manager (no SSH key, no open SSH port for CI).
+4. The server runs `scripts/deploy.sh`: it pulls the new images, starts them, and waits for the API, database and website to be healthy.
+5. If the new version is not healthy, the script **rolls back automatically** to the previous version and the job fails.
+
+![Automatic rollback after a broken release](docs/images/rollback.png)
+
+**Manual rollback:** Actions → Deploy → Run workflow → enter an older commit ID.
 
 ## Roadmap
 
 - [x] CI with tests, linting and security scans
 - [x] Docker and Docker Compose stack
 - [x] Manual deployment on AWS EC2
-- [ ] Infrastructure as code with Terraform
-- [ ] Automated deployment from GitHub Actions (OIDC, ECR, health checks)
+- [x] Infrastructure as code with Terraform
+- [x] Automated deployment from GitHub Actions (OIDC, ECR, health checks)
 - [ ] Monitoring and alerts: Prometheus, Grafana, Loki
 - [ ] Kubernetes with Helm and Argo CD
 ## Author
