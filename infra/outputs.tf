@@ -32,3 +32,8 @@ output "github_actions_role_arn" {
   description = "IAM role that GitHub Actions assumes through OIDC"
   value       = aws_iam_role.github_actions.arn
 }
+
+output "server_ip" {
+  description = "Fixed public IP of the server (Elastic IP)"
+  value       = aws_eip.server.public_ip
+}
