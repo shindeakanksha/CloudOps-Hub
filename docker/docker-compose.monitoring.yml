@@ -1,0 +1,24 @@
+# Monitoring stack. Use it together with the main files:
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d prometheus
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: cloudops-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=2GB
+      - --web.enable-lifecycle
+    # Only reachable from the server itself (use an SSH tunnel to look at it).
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ../monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    mem_limit: 400m
+
+volumes:
+  prometheus_data:
