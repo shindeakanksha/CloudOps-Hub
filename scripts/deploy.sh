@@ -52,6 +52,14 @@ start_version() {
   wait_healthy
 }
 
+# Monitoring is separate from the app: if it fails, the app is NOT rolled back.
+start_monitoring() {
+  cd "$REPO_DIR/docker" || return 1
+  docker compose \
+    -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.monitoring.yml \
+    up -d --no-build --force-recreate prometheus
+}
+
 main() {
   local new_tag="${1:?Usage: deploy.sh <commit-sha>}"
   local previous_tag
@@ -64,7 +72,8 @@ main() {
   aws ecr get-login-password --region "$REGION" \
     | docker login --username AWS --password-stdin "${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com"
 
-  if start_version "$new_tag"; then
+    if start_version "$new_tag"; then
+    start_monitoring || log "WARNING: monitoring did not start (the app is fine)."
     log "SUCCESS: ${new_tag} is running and healthy."
     return 0
   fi
