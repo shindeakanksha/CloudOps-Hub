@@ -1,5 +1,5 @@
 # Monitoring stack. Use it together with the main files:
-#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d prometheus
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d prometheus grafana
 
 services:
   prometheus:
@@ -20,5 +20,26 @@ services:
       - prometheus_data:/prometheus
     mem_limit: 400m
 
+  grafana:
+    image: grafana/grafana:12.0.0
+    container_name: cloudops-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    # Only reachable from the server itself (use an SSH tunnel to look at it).
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    mem_limit: 300m
+
 volumes:
   prometheus_data:
+  grafana_data:
