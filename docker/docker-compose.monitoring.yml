@@ -41,6 +41,39 @@ services:
       - grafana_data:/var/lib/grafana
     mem_limit: 300m
 
+  # Server metrics (CPU, memory, disk, load). No port is published:
+  # only Prometheus, inside the Compose network, can read it.
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: cloudops-node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    pid: host
+    volumes:
+      - /:/host:ro
+    mem_limit: 64m
+
+  # Container metrics (CPU and memory of every container). No published port.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: cloudops-cadvisor
+    restart: unless-stopped
+    privileged: true
+    command:
+      - --housekeeping_interval=30s
+      - --docker_only=true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    mem_limit: 200m
+
 volumes:
   prometheus_data:
   grafana_data:

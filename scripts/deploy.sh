@@ -57,7 +57,7 @@ start_monitoring() {
   cd "$REPO_DIR/docker" || return 1
   docker compose \
     -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.monitoring.yml \
-    up -d --no-build --force-recreate prometheus grafana
+    up -d --no-build --force-recreate prometheus grafana node-exporter cadvisor
     }
 
 main() {

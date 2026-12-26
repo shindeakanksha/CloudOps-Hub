@@ -13,3 +13,13 @@ scrape_configs:
     metrics_path: /metrics
     static_configs:
       - targets: ["backend:8000"]
+
+  # The server: CPU, memory, disk, load.
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # The containers: CPU and memory of each one.
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
