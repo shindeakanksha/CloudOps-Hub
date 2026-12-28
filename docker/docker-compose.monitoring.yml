@@ -55,25 +55,6 @@ services:
       - /:/host:ro
     mem_limit: 64m
 
-  # Container metrics (CPU and memory of every container). No published port.
-  cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
-    container_name: cloudops-cadvisor
-    restart: unless-stopped
-    privileged: true
-    command:
-      - --housekeeping_interval=30s
-      - --docker_only=true
-    devices:
-      - /dev/kmsg
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-      - /dev/disk/:/dev/disk:ro
-    mem_limit: 200m
-
 volumes:
   prometheus_data:
   grafana_data:
